@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Send a job to a helper</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10182c);--ink:light-dark(#14213d,#f2f5fc);--soft:light-dark(#4a5670,#b6c0d8);--tint:light-dark(#edf1fc,#1c294a);--field:light-dark(#7682a0,#8593b5);--red:light-dark(#b3201a,#ffb0a8)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:28px 18px 48px;display:grid;gap:16px}
+h1,p,ul{margin:0;padding:0}h1{font-size:28px;line-height:1.15}ul{list-style:none}
+label{font-weight:700}
+textarea{display:block;width:100%;min-height:170px;margin-top:6px;padding:12px 14px;border:2px solid var(--field);border-radius:14px;background:var(--bg);color:inherit;font:inherit}
+.b{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;padding:12px 18px;border:0;border-radius:18px;background:#1d46c4;color:#fff;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+.b.o{background:var(--tint);color:var(--ink)}
+.card{padding:18px;border-radius:18px;background:var(--tint);display:grid;gap:8px;overflow-wrap:anywhere}
+.small{font-size:15px;color:var(--soft)}.err{color:var(--red);font-weight:600}
+:focus-visible{outline:3px solid light-dark(#1d46c4,#a5baff);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>Send a job to a helper</h1>
+<div><label for="in">1. Paste the customer's WhatsApp message</label><textarea id="in"></textarea></div>
+<p class="err" id="err" role="alert" hidden></p>
+<div id="out" hidden style="display:grid;gap:16px">
+<div><label for="safe">2. Check what the helper will see</label><textarea id="safe"></textarea></div>
+<p class="small">The customer's name and phone number are taken out. You can change anything here before you send it.</p>
+<p class="err" id="warn" role="alert" hidden>This still has a phone number in it. Take it out if the helper should not have it.</p>
+<a class="b" id="send" target="_blank" rel="noopener">3. Send on WhatsApp</a>
+<button class="b o" id="copy" type="button">Copy the message</button>
+</div>
+<p class="small">Nothing you paste here is saved or sent to this website.</p>
+</main>
+<script>
+const $ = i => document.getElementById(i);
+// Keep these rules the same as parse() in helper/www/index.html
+const get = (t, k) => t.match(new RegExp('^\\s*' + k + ':\\s*(.+)$', 'mi'))?.[1].trim();
+function safe(t) {
+  if (!get(t, 'Job')) return '';
+  const lines = t.split(/\r?\n/).map(s => s.trim()), from = lines.findIndex(l => /^job:/i.test(l)), to = lines.findIndex(l => /^when:/i.test(l));
+  // Only the lines from Job to Where go in. The customer's name and phone come after that.
+  return ['Job: ' + get(t, 'Job'), ...lines.slice(from + 1, to > from ? to : from + 1).filter(Boolean),
+    ...['When', 'Where'].filter(k => get(t, k)).map(k => k + ': ' + get(t, k)),
+    'Request number: ' + (get(t, 'Request number') || 'J' + Date.now().toString(36).slice(-5).toUpperCase())].join('\n');
+}
+const pack = t => btoa(String.fromCharCode(...new TextEncoder().encode(t))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const message = t => `New job: ${get(t, 'Job')}${get(t, 'When') ? ', ' + get(t, 'When') : ''}. Tap to open it in Fiezy Jobs:\n${new URL('job.html', location.href).href.split('#')[0]}#${pack(t)}`;
+function link() {
+  const t = $('safe').value.trim(), ok = !!get(t, 'Job') && !!get(t, 'Request number') && t.length <= 3000;
+  $('err').hidden = ok; if (!ok) $('err').textContent = t.length > 3000 ? 'This job is too long. Please shorten it.' : 'Keep the lines that start with “Job:” and “Request number:”.';
+  $('warn').hidden = !/\d(?:[\s-]?\d){8,}/.test(t);
+  $('copy').disabled = !ok; $('copy').textContent = 'Copy the message';
+  if (ok) $('send').href = 'https://wa.me/?text=' + encodeURIComponent(message(t)); else $('send').removeAttribute('href');
+}
+$('in').oninput = () => {
+  const t = $('in').value, s = safe(t);
+  $('out').hidden = !s; $('err').hidden = !!s || !t.trim();
+  $('err').textContent = 'We could not find a job in that message. Copy the whole message and try again.';
+  if (s) { $('safe').value = s; link(); }
+};
+$('safe').oninput = link;
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText(message($('safe').value.trim())); $('copy').textContent = 'Copied. Now paste it in WhatsApp'; }
+  catch { $('copy').textContent = 'Could not copy. Use the button above'; }
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.fiezy.helper",
+      "sha256_cert_fingerprints": [
+        "BB:98:98:33:B3:84:41:9D:EE:63:88:27:78:FC:D7:09:0B:14:5C:66:9D:04:56:48:B0:A6:01:C1:46:1A:B6:E5"
+      ]
+    }
+  }
+]
