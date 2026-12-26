@@ -17,6 +17,8 @@ textarea{display:block;width:100%;min-height:170px;margin-top:6px;padding:12px 1
 .b{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;padding:12px 18px;border:0;border-radius:18px;background:#1d46c4;color:#fff;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
 .b.o{background:var(--tint);color:var(--ink)}
 .card{padding:18px;border-radius:18px;background:var(--tint);display:grid;gap:8px;overflow-wrap:anywhere}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}legend{font-weight:700;padding:0;margin-bottom:6px}
+.pick{display:grid;grid-template-columns:26px 1fr;gap:12px;align-items:start;padding:14px;border-radius:14px;background:var(--tint);cursor:pointer}.pick input{width:24px;height:24px;margin:0;accent-color:#1d46c4}.pick small{display:block;font-weight:400;font-size:15px;color:var(--soft)}
 .small{font-size:15px;color:var(--soft)}.err{color:var(--red);font-weight:600}
 :focus-visible{outline:3px solid light-dark(#1d46c4,#a5baff);outline-offset:2px}
 </style>
@@ -25,12 +27,16 @@ textarea{display:block;width:100%;min-height:170px;margin-top:6px;padding:12px 1
 <main>
 <h1>Send a job to a helper</h1>
 <div><label for="in">1. Paste the customer's WhatsApp message</label><textarea id="in"></textarea></div>
+<fieldset><legend>2. Is the job agreed?</legend>
+<label class="pick"><input type="radio" name="stage" value="ask" id="ask" checked><span>Not yet. Ask for a price<small>The helper sees only the area</small></span></label>
+<label class="pick"><input type="radio" name="stage" value="yes" id="yes"><span>Yes, the customer agreed<small>The helper sees the full address. Send this only to the helper who got the job</small></span></label>
+</fieldset>
 <p class="err" id="err" role="alert" hidden></p>
 <div id="out" hidden style="display:grid;gap:16px">
-<div><label for="safe">2. Check what the helper will see</label><textarea id="safe"></textarea></div>
+<div><label for="safe">3. Check what the helper will see</label><textarea id="safe"></textarea></div>
 <p class="small">The customer's name and phone number are taken out. You can change anything here before you send it.</p>
 <p class="err" id="warn" role="alert" hidden>This still has a phone number in it. Take it out if the helper should not have it.</p>
-<a class="b" id="send" target="_blank" rel="noopener">3. Send on WhatsApp</a>
+<a class="b" id="send" target="_blank" rel="noopener">4. Send on WhatsApp</a>
 <button class="b o" id="copy" type="button">Copy the message</button>
 </div>
 <p class="small">Nothing you paste here is saved or sent to this website.</p>
@@ -39,16 +45,21 @@ textarea{display:block;width:100%;min-height:170px;margin-top:6px;padding:12px 1
 const $ = i => document.getElementById(i);
 // Keep these rules the same as parse() in helper/www/index.html
 const get = (t, k) => t.match(new RegExp('^\\s*' + k + ':\\s*(.+)$', 'mi'))?.[1].trim();
+// The customer app writes "area, city, house, GPS address". Before the job is agreed, keep only the area and city.
+function where(t) {
+  const w = get(t, 'Where'); if (!w || $('yes').checked) return w;
+  return (w.match(/^.*?,\s*(?:Accra|Kumasi)(?=\s*(?:,|$))/i)?.[0] ?? w.split(',')[0]) + ' (full address when the job is agreed)';
+}
 function safe(t) {
   if (!get(t, 'Job')) return '';
   const lines = t.split(/\r?\n/).map(s => s.trim()), from = lines.findIndex(l => /^job:/i.test(l)), to = lines.findIndex(l => /^when:/i.test(l));
   // Only the lines from Job to Where go in. The customer's name and phone come after that.
   return ['Job: ' + get(t, 'Job'), ...lines.slice(from + 1, to > from ? to : from + 1).filter(Boolean),
-    ...['When', 'Where'].filter(k => get(t, k)).map(k => k + ': ' + get(t, k)),
+    ...(get(t, 'When') ? ['When: ' + get(t, 'When')] : []), ...(where(t) ? ['Where: ' + where(t)] : []),
     'Request number: ' + (get(t, 'Request number') || 'J' + Date.now().toString(36).slice(-5).toUpperCase())].join('\n');
 }
 const pack = t => btoa(String.fromCharCode(...new TextEncoder().encode(t))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const message = t => `New job: ${get(t, 'Job')}${get(t, 'When') ? ', ' + get(t, 'When') : ''}. Tap to open it in Fiezy Jobs:\n${new URL('job.html', location.href).href.split('#')[0]}#${pack(t)}`;
+const message = t => `${$('yes').checked ? 'The job is yours' : 'New job'}: ${get(t, 'Job')}${get(t, 'When') ? ', ' + get(t, 'When') : ''}. ${$('yes').checked ? 'Tap to see the full address' : 'Tap to open it'} in Fiezy Jobs:\n${new URL('job.html', location.href).href.split('#')[0]}#${pack(t + ($('yes').checked ? '\nBooked: yes' : ''))}`;
 function link() {
   const t = $('safe').value.trim(), ok = !!get(t, 'Job') && !!get(t, 'Request number') && t.length <= 3000;
   $('err').hidden = ok; if (!ok) $('err').textContent = t.length > 3000 ? 'This job is too long. Please shorten it.' : 'Keep the lines that start with “Job:” and “Request number:”.';
@@ -56,7 +67,7 @@ function link() {
   $('copy').disabled = !ok; $('copy').textContent = 'Copy the message';
   if (ok) $('send').href = 'https://wa.me/?text=' + encodeURIComponent(message(t)); else $('send').removeAttribute('href');
 }
-$('in').oninput = () => {
+$('in').oninput = $('ask').onchange = $('yes').onchange = () => {
   const t = $('in').value, s = safe(t);
   $('out').hidden = !s; $('err').hidden = !!s || !t.trim();
   $('err').textContent = 'We could not find a job in that message. Copy the whole message and try again.';
