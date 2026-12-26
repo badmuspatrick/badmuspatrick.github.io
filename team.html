@@ -17,6 +17,7 @@ textarea{display:block;width:100%;min-height:170px;margin-top:6px;padding:12px 1
 .b{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;padding:12px 18px;border:0;border-radius:18px;background:#1d46c4;color:#fff;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
 .b.o{background:var(--tint);color:var(--ink)}
 .card{padding:18px;border-radius:18px;background:var(--tint);display:grid;gap:8px;overflow-wrap:anywhere}
+h2{margin:0;font-size:21px}input[type=text]{display:block;width:100%;min-height:52px;margin-top:6px;padding:10px 14px;border:2px solid var(--field);border-radius:14px;background:var(--bg);color:inherit;font:inherit}.two{display:grid;grid-template-columns:3fr 2fr;gap:12px;align-items:end}
 fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}legend{font-weight:700;padding:0;margin-bottom:6px}
 .pick{display:grid;grid-template-columns:26px 1fr;gap:12px;align-items:start;padding:14px;border-radius:14px;background:var(--tint);cursor:pointer}.pick input{width:24px;height:24px;margin:0;accent-color:#1d46c4}.pick small{display:block;font-weight:400;font-size:15px;color:var(--soft)}
 .small{font-size:15px;color:var(--soft)}.err{color:var(--red);font-weight:600}
@@ -39,7 +40,16 @@ fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}legend{font-weight:700
 <a class="b" id="send" target="_blank" rel="noopener">4. Send on WhatsApp</a>
 <button class="b o" id="copy" type="button">Copy the message</button>
 </div>
-<p class="small">Nothing you paste here is saved or sent to this website.</p>
+<section class="card" id="quote" hidden style="gap:14px">
+<h2>When the helper sends a price</h2>
+<div><label for="who">Helper's name</label><input id="who" type="text" autocomplete="off"></div>
+<div class="two"><div><label for="price">Helper's price, GH₵</label><input id="price" type="text" inputmode="decimal" autocomplete="off"></div><div><label for="fee">Your fee, %</label><input id="fee" type="text" inputmode="decimal" autocomplete="off"></div></div>
+<div><label for="momo">Your mobile money number and name</label><input id="momo" type="text" autocomplete="off" placeholder="024 000 0000, Fiezy"></div>
+<p id="sum" role="status"></p>
+<a class="b" id="tell" target="_blank" rel="noopener">Send the price to the customer</a>
+<p class="small" id="to"></p>
+</section>
+<p class="small">Nothing you paste here is sent to this website. Only your fee and mobile money number are remembered, on this device.</p>
 </main>
 <script>
 const $ = i => document.getElementById(i);
@@ -74,6 +84,24 @@ $('in').oninput = $('ask').onchange = $('yes').onchange = () => {
   if (s) { $('safe').value = s; link(); }
 };
 $('safe').oninput = link;
+
+// The price for the customer: the helper's price with your fee on top, rounded up to a whole cedi
+const num = v => parseFloat(String(v).replace(/,/g, ''));
+const total = (price, fee) => Math.ceil(price * (100 + fee) / 100 - 1e-6);
+const phone = t => { const d = (get(t, 'Phone') || '').replace(/\D/g, ''); return /^0\d{9}$/.test(d) ? '233' + d.slice(1) : /^233\d{9}$/.test(d) ? d : ''; };
+const mem = {get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }};
+$('fee').value = mem.get('team-fee') ?? '15'; $('momo').value = mem.get('team-momo') ?? '';
+function quote() {
+  const t = $('in').value, job = get(t, 'Job'), ref = get(t, 'Request number'), p = num($('price').value), f = num($('fee').value), name = $('who').value.trim(), momo = $('momo').value.trim();
+  $('quote').hidden = !job; if (!job) return;
+  const ok = p > 0 && f >= 0 && f <= 100 && name && momo, sum = total(p, f), to = phone(t);
+  $('sum').textContent = ok ? `Customer pays GH₵${sum}. Helper gets GH₵${p}. Fiezy keeps GH₵${+(sum - p).toFixed(2)}.` : 'Fill in all four boxes to see the price.';
+  $('to').textContent = to ? `Opens a chat with the customer, +${to}.` : "We could not read the customer's number, so WhatsApp will ask who to send it to.";
+  if (!ok) return $('tell').removeAttribute('href');
+  $('tell').href = `https://wa.me/${to}?text=` + encodeURIComponent([`Hello, this is Fiezy about your request${ref ? ' ' + ref : ''} (${job}).`, '', `Price: GH₵${sum}, with our fee included`, `Helper: ${name}`, ...(/^shopping/i.test(job) ? ['Money for the shopping itself is separate.'] : []), '', `Pay after the job is done, by mobile money to Fiezy: ${momo}.${ref ? ` Write ${ref} as the reference.` : ''} Please don't pay the helper for the work.`, '', 'Shall we book it? Reply YES or NO.'].join('\n'));
+}
+$('in').addEventListener('input', () => { $('who').value = $('price').value = ''; quote(); });
+for (const i of ['who', 'price', 'fee', 'momo']) $(i).oninput = () => { mem.set('team-fee', $('fee').value); mem.set('team-momo', $('momo').value); quote(); };
 $('copy').onclick = async () => {
   try { await navigator.clipboard.writeText(message($('safe').value.trim())); $('copy').textContent = 'Copied. Now paste it in WhatsApp'; }
   catch { $('copy').textContent = 'Could not copy. Use the button above'; }
