@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<title>Send a job to a helper</title>
+<title>Send a job to a worker</title>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#10182c);--ink:light-dark(#14213d,#f2f5fc);--soft:light-dark(#4a5670,#b6c0d8);--tint:light-dark(#edf1fc,#1c294a);--field:light-dark(#7682a0,#8593b5);--red:light-dark(#b3201a,#ffb0a8)}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -26,24 +26,24 @@ fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}legend{font-weight:700
 </head>
 <body>
 <main>
-<h1>Send a job to a helper</h1>
+<h1>Send a job to a worker</h1>
 <div><label for="in">1. Paste the customer's WhatsApp message</label><textarea id="in"></textarea></div>
 <fieldset><legend>2. Is the job agreed?</legend>
-<label class="pick"><input type="radio" name="stage" value="ask" id="ask" checked><span>Not yet. Ask for a price<small>The helper sees only the area</small></span></label>
-<label class="pick"><input type="radio" name="stage" value="yes" id="yes"><span>Yes, the customer agreed<small>The helper sees the full address. Send this only to the helper who got the job</small></span></label>
+<label class="pick"><input type="radio" name="stage" value="ask" id="ask" checked><span>Not yet. Ask for a price<small>The worker sees only the area</small></span></label>
+<label class="pick"><input type="radio" name="stage" value="yes" id="yes"><span>Yes, the customer agreed<small>The worker sees the full address. Send this only to the worker who got the job</small></span></label>
 </fieldset>
 <p class="err" id="err" role="alert" hidden></p>
 <div id="out" hidden style="display:grid;gap:16px">
-<div><label for="safe">3. Check what the helper will see</label><textarea id="safe"></textarea></div>
+<div><label for="safe">3. Check what the worker will see</label><textarea id="safe"></textarea></div>
 <p class="small">The customer's name and phone number are taken out. You can change anything here before you send it.</p>
-<p class="err" id="warn" role="alert" hidden>This still has a phone number in it. Take it out if the helper should not have it.</p>
+<p class="err" id="warn" role="alert" hidden>This still has a phone number in it. Take it out if the worker should not have it.</p>
 <a class="b" id="send" target="_blank" rel="noopener">4. Send on WhatsApp</a>
 <button class="b o" id="copy" type="button">Copy the message</button>
 </div>
 <section class="card" id="quote" hidden style="gap:14px">
-<h2>When the helper sends a price</h2>
+<h2>When the worker sends a price</h2>
 <p id="place"></p>
-<div><label for="who">Helper's name</label><input id="who" type="text" autocomplete="off"></div>
+<div><label for="who">Worker's name</label><input id="who" type="text" autocomplete="off"></div>
 <div class="two"><div><label for="price" id="price-l"></label><input id="price" type="text" inputmode="decimal" autocomplete="off"></div><div><label for="fee">Your fee, %</label><input id="fee" type="text" inputmode="decimal" autocomplete="off"></div></div>
 <div><label for="momo" id="momo-l"></label><input id="momo" type="text" autocomplete="off"></div>
 <p id="sum" role="status"></p>
@@ -87,7 +87,7 @@ $('in').oninput = $('ask').onchange = $('yes').onchange = () => {
 };
 $('safe').oninput = link;
 
-// The price for the customer: the helper's price with your fee on top, rounded up to a whole cedi or naira
+// The price for the customer: the worker's price with your fee on top, rounded up to a whole cedi or naira
 const num = Gigpay.amount;
 // The country comes from the place in the message. Without a known place it is Ghana.
 const country = t => Gigpay.countryOf(get(t, 'Where')) ?? 'GH';
@@ -102,7 +102,7 @@ function use(c) {
   here = c; const C = Gigpay.COUNTRIES[c];
   $('fee').value = mem.get(KEYS[c][0]) ?? '15'; $('momo').value = mem.get(KEYS[c][1]) ?? '';
   $('place').textContent = `This is a job in ${C.name}.`;
-  $('price-l').textContent = `Helper's price, ${C.unit}`;
+  $('price-l').textContent = `Worker's price, ${C.unit}`;
   $('momo-l').textContent = c === 'GH' ? 'Your mobile money number and name' : `Your ${C.payTo}`;
   $('momo').placeholder = C.payEg;
 }
@@ -113,10 +113,10 @@ function quote() {
   $('quote').hidden = !job; if (!job) return;
   const cash = n => Gigpay.money(n, here);
   const ok = p > 0 && f >= 0 && f <= 100 && name && momo, sum = total(p, f), to = phone(t);
-  $('sum').textContent = ok ? `Customer pays ${cash(sum)}. Helper gets ${cash(p)}. Gigpay keeps ${cash(sum - p)}.` : 'Fill in all four boxes to see the price.';
+  $('sum').textContent = ok ? `Customer pays ${cash(sum)}. Worker gets ${cash(p)}. Gigpay keeps ${cash(sum - p)}.` : 'Fill in all four boxes to see the price.';
   $('to').textContent = to ? `Opens a chat with the customer, +${to}.` : "We could not read the customer's number, so WhatsApp will ask who to send it to.";
   if (!ok) return $('tell').removeAttribute('href');
-  $('tell').href = `https://wa.me/${to}?text=` + encodeURIComponent([`Hello, this is Gigpay about your request${ref ? ' ' + ref : ''} (${job}).`, '', `Price: ${cash(sum)}, with our fee included`, `Helper: ${name}`, ...(/^shopping/i.test(job) ? ['Money for the shopping itself is separate.'] : []), '', `Pay after the job is done, by ${Gigpay.COUNTRIES[here].pay} to Gigpay: ${momo}.${ref ? ` Write ${ref} as the reference.` : ''} Please don't pay the helper for the work.`, '', 'Shall we book it? Reply YES or NO.'].join('\n'));
+  $('tell').href = `https://wa.me/${to}?text=` + encodeURIComponent([`Hello, this is Gigpay about your request${ref ? ' ' + ref : ''} (${job}).`, '', `Price: ${cash(sum)}, with our fee included`, `Worker: ${name}`, ...(/^shopping/i.test(job) ? ['Money for the shopping itself is separate.'] : []), '', `Pay after the job is done, by ${Gigpay.COUNTRIES[here].pay} to Gigpay: ${momo}.${ref ? ` Write ${ref} as the reference.` : ''} Please don't pay the worker for the work.`, '', 'Shall we book it? Reply YES or NO.'].join('\n'));
 }
 $('in').addEventListener('input', () => { $('who').value = $('price').value = ''; quote(); });
 for (const i of ['who', 'price', 'fee', 'momo']) $(i).oninput = () => { mem.set(KEYS[here][0], $('fee').value); mem.set(KEYS[here][1], $('momo').value); quote(); };
