@@ -42,23 +42,25 @@ fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}legend{font-weight:700
 </div>
 <section class="card" id="quote" hidden style="gap:14px">
 <h2>When the helper sends a price</h2>
+<p id="place"></p>
 <div><label for="who">Helper's name</label><input id="who" type="text" autocomplete="off"></div>
-<div class="two"><div><label for="price">Helper's price, GH₵</label><input id="price" type="text" inputmode="decimal" autocomplete="off"></div><div><label for="fee">Your fee, %</label><input id="fee" type="text" inputmode="decimal" autocomplete="off"></div></div>
-<div><label for="momo">Your mobile money number and name</label><input id="momo" type="text" autocomplete="off" placeholder="024 000 0000, Fiezy"></div>
+<div class="two"><div><label for="price" id="price-l"></label><input id="price" type="text" inputmode="decimal" autocomplete="off"></div><div><label for="fee">Your fee, %</label><input id="fee" type="text" inputmode="decimal" autocomplete="off"></div></div>
+<div><label for="momo" id="momo-l"></label><input id="momo" type="text" autocomplete="off"></div>
 <p id="sum" role="status"></p>
 <a class="b" id="tell" target="_blank" rel="noopener">Send the price to the customer</a>
 <p class="small" id="to"></p>
 </section>
-<p class="small">Nothing you paste here is sent to this website. Only your fee and mobile money number are remembered, on this device.</p>
+<p class="small">Nothing you paste here is sent to this website. Only your fee and payment details are remembered, on this device.</p>
 </main>
+<script src="countries.js"></script>
 <script>
 const $ = i => document.getElementById(i);
 // Keep these rules the same as parse() in helper/www/index.html
 const get = (t, k) => t.match(new RegExp('^\\s*' + k + ':\\s*(.+)$', 'mi'))?.[1].trim();
-// The customer app writes "area, city, house, GPS address". Before the job is agreed, keep only the area and city.
+// The customer app writes "area, city, house, GPS address". Before the job is agreed, keep only the area and the city or state.
 function where(t) {
   const w = get(t, 'Where'); if (!w || $('yes').checked) return w;
-  return (w.match(/^.*?,\s*(?:Accra|Kumasi)(?=\s*(?:,|$))/i)?.[0] ?? w.split(',')[0]) + ' (full address when the job is agreed)';
+  return Gigpay.areaOnly(w) + ' (full address when the job is agreed)';
 }
 function safe(t) {
   if (!get(t, 'Job')) return '';
@@ -69,7 +71,7 @@ function safe(t) {
     'Request number: ' + (get(t, 'Request number') || 'J' + Date.now().toString(36).slice(-5).toUpperCase())].join('\n');
 }
 const pack = t => btoa(String.fromCharCode(...new TextEncoder().encode(t))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const message = t => `${$('yes').checked ? 'The job is yours' : 'New job'}: ${get(t, 'Job')}${get(t, 'When') ? ', ' + get(t, 'When') : ''}. ${$('yes').checked ? 'Tap to see the full address' : 'Tap to open it'} in Fiezy Jobs:\n${new URL('job.html', location.href).href.split('#')[0]}#${pack(t + ($('yes').checked ? '\nBooked: yes' : ''))}`;
+const message = t => `${$('yes').checked ? 'The job is yours' : 'New job'}: ${get(t, 'Job')}${get(t, 'When') ? ', ' + get(t, 'When') : ''}. ${$('yes').checked ? 'Tap to see the full address' : 'Tap to open it'} in Gigpay Jobs:\n${new URL('job.html', location.href).href.split('#')[0]}#${pack(t + ($('yes').checked ? '\nBooked: yes' : ''))}`;
 function link() {
   const t = $('safe').value.trim(), ok = !!get(t, 'Job') && !!get(t, 'Request number') && t.length <= 3000;
   $('err').hidden = ok; if (!ok) $('err').textContent = t.length > 3000 ? 'This job is too long. Please shorten it.' : 'Keep the lines that start with “Job:” and “Request number:”.';
@@ -85,23 +87,39 @@ $('in').oninput = $('ask').onchange = $('yes').onchange = () => {
 };
 $('safe').oninput = link;
 
-// The price for the customer: the helper's price with your fee on top, rounded up to a whole cedi
-const num = v => parseFloat(String(v).replace(/,/g, ''));
+// The price for the customer: the helper's price with your fee on top, rounded up to a whole cedi or naira
+const num = Gigpay.amount;
+// The country comes from the place in the message. Without a known place it is Ghana.
+const country = t => Gigpay.countryOf(get(t, 'Where')) ?? 'GH';
 const total = (price, fee) => Math.ceil(price * (100 + fee) / 100 - 1e-6);
-const phone = t => { const d = (get(t, 'Phone') || '').replace(/\D/g, ''); return /^0\d{9}$/.test(d) ? '233' + d.slice(1) : /^233\d{9}$/.test(d) ? d : ''; };
+const phone = t => Gigpay.waNumber(get(t, 'Phone'), country(t));
 const mem = {get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }};
-$('fee').value = mem.get('team-fee') ?? '15'; $('momo').value = mem.get('team-momo') ?? '';
+// Each country remembers its own fee and payment details
+const KEYS = {GH: ['team-fee', 'team-momo'], NG: ['team-fee-NG', 'team-pay-NG']};
+let here;
+function use(c) {
+  if (c === here) return;
+  here = c; const C = Gigpay.COUNTRIES[c];
+  $('fee').value = mem.get(KEYS[c][0]) ?? '15'; $('momo').value = mem.get(KEYS[c][1]) ?? '';
+  $('place').textContent = `This is a job in ${C.name}.`;
+  $('price-l').textContent = `Helper's price, ${C.unit}`;
+  $('momo-l').textContent = c === 'GH' ? 'Your mobile money number and name' : `Your ${C.payTo}`;
+  $('momo').placeholder = C.payEg;
+}
+use('GH');
 function quote() {
+  use(country($('in').value));
   const t = $('in').value, job = get(t, 'Job'), ref = get(t, 'Request number'), p = num($('price').value), f = num($('fee').value), name = $('who').value.trim(), momo = $('momo').value.trim();
   $('quote').hidden = !job; if (!job) return;
+  const cash = n => Gigpay.money(n, here);
   const ok = p > 0 && f >= 0 && f <= 100 && name && momo, sum = total(p, f), to = phone(t);
-  $('sum').textContent = ok ? `Customer pays GH₵${sum}. Helper gets GH₵${p}. Fiezy keeps GH₵${+(sum - p).toFixed(2)}.` : 'Fill in all four boxes to see the price.';
+  $('sum').textContent = ok ? `Customer pays ${cash(sum)}. Helper gets ${cash(p)}. Gigpay keeps ${cash(sum - p)}.` : 'Fill in all four boxes to see the price.';
   $('to').textContent = to ? `Opens a chat with the customer, +${to}.` : "We could not read the customer's number, so WhatsApp will ask who to send it to.";
   if (!ok) return $('tell').removeAttribute('href');
-  $('tell').href = `https://wa.me/${to}?text=` + encodeURIComponent([`Hello, this is Fiezy about your request${ref ? ' ' + ref : ''} (${job}).`, '', `Price: GH₵${sum}, with our fee included`, `Helper: ${name}`, ...(/^shopping/i.test(job) ? ['Money for the shopping itself is separate.'] : []), '', `Pay after the job is done, by mobile money to Fiezy: ${momo}.${ref ? ` Write ${ref} as the reference.` : ''} Please don't pay the helper for the work.`, '', 'Shall we book it? Reply YES or NO.'].join('\n'));
+  $('tell').href = `https://wa.me/${to}?text=` + encodeURIComponent([`Hello, this is Gigpay about your request${ref ? ' ' + ref : ''} (${job}).`, '', `Price: ${cash(sum)}, with our fee included`, `Helper: ${name}`, ...(/^shopping/i.test(job) ? ['Money for the shopping itself is separate.'] : []), '', `Pay after the job is done, by ${Gigpay.COUNTRIES[here].pay} to Gigpay: ${momo}.${ref ? ` Write ${ref} as the reference.` : ''} Please don't pay the helper for the work.`, '', 'Shall we book it? Reply YES or NO.'].join('\n'));
 }
 $('in').addEventListener('input', () => { $('who').value = $('price').value = ''; quote(); });
-for (const i of ['who', 'price', 'fee', 'momo']) $(i).oninput = () => { mem.set('team-fee', $('fee').value); mem.set('team-momo', $('momo').value); quote(); };
+for (const i of ['who', 'price', 'fee', 'momo']) $(i).oninput = () => { mem.set(KEYS[here][0], $('fee').value); mem.set(KEYS[here][1], $('momo').value); quote(); };
 $('copy').onclick = async () => {
   try { await navigator.clipboard.writeText(message($('safe').value.trim())); $('copy').textContent = 'Copied. Now paste it in WhatsApp'; }
   catch { $('copy').textContent = 'Could not copy. Use the button above'; }

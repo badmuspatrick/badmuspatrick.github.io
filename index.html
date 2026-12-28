@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Get Gigpay</title>
+<meta name="description" content="Get help at home, or earn by helping people near you. In Lagos, Ogun State, Accra and Kumasi.">
+<meta name="theme-color" content="#ffc629">
+<meta property="og:title" content="Get Gigpay">
+<meta property="og:description" content="Get help at home, or earn by helping people near you.">
+<meta property="og:image" content="https://badmuspatrick.github.io/img/gigpay-icon.png">
+<link rel="icon" href="img/gigpay-icon.png">
+<link rel="stylesheet" href="fonts/figtree.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10182c);--ink:light-dark(#14213d,#f2f5fc);--soft:light-dark(#4a5670,#b6c0d8);--tint:light-dark(#edf1fc,#1c294a);--sun:#ffc629;--blue:#1d46c4;--navy:#14213d;--coral:#ff7a50}
+*,*::before,*::after{box-sizing:border-box}[hidden]{display:none!important}
+.how[hidden]+.why{padding-top:40px;grid-template-columns:1fr}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 Figtree,system-ui,sans-serif;overflow-x:hidden}
+h1,h2,h3,p,ol{margin:0;padding:0}ol{list-style:none}img,svg{display:block}
+h1,h2,h3{font-weight:800;letter-spacing:-.025em;line-height:1.05;text-wrap:balance}
+a{color:inherit}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+
+/* top: one half for each app */
+.top{position:relative;color:var(--navy);background:var(--sun)}
+.bar{padding:max(18px,env(safe-area-inset-top)) 22px 0}
+.brand{display:flex;align-items:center;gap:8px;font-size:27px;font-weight:800;letter-spacing:-.03em}
+.half{position:relative;overflow:hidden;padding:24px 22px 28px;display:grid;grid-template-columns:minmax(0,1fr) 128px;column-gap:16px;align-items:start}
+.need{background:var(--sun);color:var(--navy)}
+.work{background:var(--blue);color:#fff}
+.half h2{font-size:clamp(28px,9.4vw,44px)}
+.half .say{margin-top:12px;font-size:18px;max-width:19em}
+.half .get{grid-column:1/-1;margin:22px -22px -28px;padding:0 22px 26px;position:relative;z-index:1}
+.need .get{background:linear-gradient(#0000 34px,var(--sun) 34px)}.work .get{background:linear-gradient(#0000 34px,var(--blue) 34px)}
+.phone{width:172px;aspect-ratio:390/844;border:7px solid var(--navy);border-radius:28px;overflow:hidden;background:#fff;rotate:7deg;box-shadow:0 22px 40px -14px #0006;height:auto}
+.half .phone{margin:4px 0 -190px}
+.phone img{width:100%;height:auto}
+.b{display:flex;align-items:center;justify-content:center;gap:12px;min-height:64px;padding:14px 24px;border-radius:20px;font-size:20px;font-weight:800;letter-spacing:-.01em;text-decoration:none;transition:transform .15s}
+.b:active{transform:scale(.98)}
+.need .b{background:var(--navy);color:#fff}.work .b{background:var(--sun);color:var(--navy)}
+.note{margin-top:10px;font-size:15px;font-weight:600;text-align:center}
+
+/* messages for some visitors */
+.msg{margin:18px 22px 0;padding:16px 18px;border-radius:20px;background:#fff;color:var(--navy);display:grid;gap:6px}
+.msg b{font-size:19px}.msg a{justify-self:start;font-weight:800;padding-block:8px}
+.msg.scan{grid-template-columns:104px minmax(0,1fr);gap:18px;align-items:center}
+.msg.scan img{width:104px;height:104px}
+
+/* how to install */
+.how{max-width:1080px;margin:0 auto;padding:56px 22px 24px}
+.how h2{font-size:clamp(32px,8vw,48px)}
+.steps{display:grid;gap:14px;margin-top:26px}
+.steps li{background:var(--tint);border-radius:26px;padding:22px;display:grid;grid-template-columns:76px minmax(0,1fr);gap:18px;align-items:center}
+.steps svg{width:76px;height:76px}
+.steps h3{font-size:23px}.steps p{margin-top:5px;color:var(--soft)}
+.started{margin-bottom:22px;padding:16px 18px;border-radius:20px;background:#c1e7c8;color:#0f3d1e;font-weight:700}
+.why{max-width:1080px;margin:0 auto;padding:18px 22px 56px;display:grid;gap:14px}
+.why div{padding:22px;border-radius:26px;border:2px solid var(--tint)}
+.why h3{font-size:21px;line-height:1.15}.why p{margin-top:8px;color:var(--soft);max-width:42em}
+.foot{background:var(--navy);color:#fff;padding:32px 22px max(32px,env(safe-area-inset-bottom));display:grid;gap:14px;justify-items:start}
+.foot .brand{font-size:23px}.links{display:flex;flex-wrap:wrap;gap:4px 24px}.foot a{font-weight:700;padding-block:8px}
+
+@media(min-width:820px){
+.top{display:grid;grid-template-columns:1fr 1fr;min-height:min(780px,88vh)}
+.bar{position:absolute;inset:0 auto auto 0;padding:30px 0 0 clamp(32px,5vw,80px);z-index:2}
+.half{padding:200px clamp(28px,4vw,64px) 0 clamp(32px,5vw,80px);grid-template-columns:minmax(0,1fr) min(290px,19vw);column-gap:clamp(20px,2.5vw,40px);grid-template-rows:auto 1fr;justify-items:start}
+.half h2{font-size:clamp(38px,4.4vw,64px)}.half .say{font-size:20px}
+.half .get{margin:30px 0 0;padding:0;background:none;grid-area:2/1}
+.note{text-align:start}
+.half .phone{width:100%;border-width:9px;border-radius:44px;margin:0 0 -300px;grid-area:1/2/3/3;rotate:6deg}
+.msg.top-msg{position:absolute;z-index:3;margin:0;right:clamp(24px,3vw,48px);top:24px;max-width:350px}
+.steps{grid-template-columns:repeat(3,minmax(0,1fr))}.steps li{grid-template-columns:1fr;align-content:start;padding:26px}
+.steps svg{width:96px;height:96px}
+.why{grid-template-columns:1fr 1fr}
+.foot{grid-template-columns:auto 1fr auto;align-items:center;padding-inline:clamp(32px,5vw,80px)}
+}
+@media(prefers-reduced-motion:no-preference){
+.phone{animation:up .7s cubic-bezier(.2,.8,.2,1) backwards}.work .phone{animation-delay:.12s}
+@keyframes up{from{translate:0 90px;opacity:0}}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main>
+<div class="top">
+  <div class="bar"><h1 class="brand"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24"><path d="M2 12 12 3l10 9v9H2z" fill="#1d46c4"/><path d="M7.500 14.500l3 3 6-6.500" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>Gigpay</h1></div>
+
+  <div class="msg top-msg" data-for="iphone" hidden><b>Not on iPhone yet</b><span>Gigpay works on Android phones for now. The iPhone app will come later.</span></div>
+  <div class="msg top-msg" data-for="inapp" hidden><b>Open this page in Chrome</b><span>Downloads often fail inside other apps.</span><a href="intent://badmuspatrick.github.io/#Intent;scheme=https;package=com.android.chrome;end">Open in Chrome</a></div>
+  <div class="msg top-msg scan" data-for="computer" hidden><img src="img/qr.svg" alt="QR code that opens this page"><span><b>On a computer?</b><br>Scan this with your Android phone.</span></div>
+
+  <section class="half need">
+    <div><h2>I need help at home</h2><p class="say">Bins, errands, shopping, cleaning and repairs. See the price before you say yes.</p></div>
+    <div class="phone" aria-hidden="true"><img src="img/gigpay-screen.webp" alt="" width="780" height="1688"></div>
+    <div class="get"><a class="b" href="download/gigpay.apk" download>Download Gigpay</a><p class="note">Free, for Android 7 or newer</p></div>
+  </section>
+
+  <section class="half work">
+    <div><h2>I want to work</h2><p class="say">Get jobs near you on WhatsApp. You name your price.</p></div>
+    <div class="phone" aria-hidden="true"><img src="img/gigpay-jobs-screen.webp" alt="" width="780" height="1688"></div>
+    <div class="get"><a class="b" href="download/gigpay-jobs.apk" download>Download Gigpay Jobs</a><p class="note">Free, for Android 7 or newer</p></div>
+  </section>
+</div>
+
+<section class="how" id="install" data-android>
+  <p class="started" id="started" role="status" hidden></p>
+  <h2>How to install it</h2>
+  <ol class="steps">
+    <li><svg aria-hidden="true" viewBox="0 0 96 96"><rect width="96" height="96" rx="26" fill="#ffc629"/><path d="M48 22v32M34 42l14 14 14-14" fill="none" stroke="#14213d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 62v10h44V62" fill="none" stroke="#1d46c4" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div><h3>Download</h3><p>Tap the button for the app you want. If your phone asks, choose to keep the file.</p></div></li>
+    <li><svg aria-hidden="true" viewBox="0 0 96 96"><rect width="96" height="96" rx="26" fill="#1d46c4"/><rect x="20" y="34" width="56" height="28" rx="14" fill="#ffc629"/><circle cx="62" cy="48" r="10" fill="#14213d"/></svg>
+      <div><h3>Allow</h3><p>Open the file. If your phone stops it, tap <b>Settings</b>, turn on <b>Allow from this source</b>, then go back.</p></div></li>
+    <li><svg aria-hidden="true" viewBox="0 0 96 96"><rect width="96" height="96" rx="26" fill="#ff7a50"/><path d="M22 48 48 24l26 24v26H22z" fill="#fff"/><path d="M37 54l8 8 15-16" fill="none" stroke="#1d46c4" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div><h3>Install</h3><p>Tap <b>Install</b>, then <b>Open</b>. Choose Nigeria or Ghana and you are ready.</p></div></li>
+  </ol>
+</section>
+
+<section class="why">
+  <div data-android><h3>Why does my phone show a warning?</h3><p>Android shows it for apps that don't come from Google Play. Gigpay is not on Google Play yet. Only install it from this page, <b>badmuspatrick.github.io</b>, and never from a file someone sends you.</p></div>
+  <div><h3>Where does Gigpay work?</h3><p>In Lagos and Ogun State in Nigeria, and in Accra and Kumasi in Ghana. You can change your country in the app.</p></div>
+</section>
+</main>
+
+<footer class="foot">
+  <span class="brand"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24"><path d="M2 12 12 3l10 9v9H2z" fill="#ffc629"/><path d="M7.500 14.500l3 3 6-6.500" fill="none" stroke="#14213d" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>Gigpay</span>
+  <span>Coming soon to Google Play</span>
+  <span class="links"><a href="https://wa.me/233206745479">Ask us on WhatsApp</a><a href="privacy/customer.html">Gigpay privacy</a><a href="privacy/helper.html">Gigpay Jobs privacy</a></span>
+</footer>
+
+<script src="device.js"></script>
+<script>
+const kind = device(navigator.userAgent, navigator.maxTouchPoints);
+for (const m of document.querySelectorAll('[data-for]')) m.hidden = m.dataset.for !== kind;
+if (kind === 'iphone') for (const g of document.querySelectorAll('.get, [data-android]')) g.hidden = true;
+for (const a of document.querySelectorAll('a[download]')) a.addEventListener('click', () => {
+  const s = document.getElementById('started');
+  s.hidden = false;
+  s.textContent = `Your download of ${a.textContent.replace('Download ', '')} should start now. Next, follow these steps.`;
+  setTimeout(() => document.getElementById('install').scrollIntoView(), 400);
+});
+</script>
+</body>
+</html>
