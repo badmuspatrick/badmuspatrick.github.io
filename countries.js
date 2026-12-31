@@ -5,7 +5,7 @@ const Gigpay = (() => {
     GH: {
       whatsapp: '233206745479',   // your number for Ghana, with country code, digits only
       limit: 200,                 // most a helper may carry, in GH₵
-      name: 'Ghana', dial: '233', digits: 9, unit: 'GH₵', smallAmount: 'GH₵10', tourPrice: 'GH₵40', tourName: 'Ama',
+      name: 'Ghana', dial: '233', digits: 9, unit: 'GH₵', step: 1, smallAmount: 'GH₵10', tourPrice: 'GH₵40', tourName: 'Ama',
       places: ['Accra', 'Kumasi'], placeQ: 'Which city?', placeL: 'City', placesText: 'Accra and Kumasi',
       areaEg: 'Such as Madina or Asokwa', workEg: 'Madina', sampleWhere: 'Madina, Accra, blue gate behind the school', far: 'Anywhere in the city', gps: true,
       pay: 'mobile money', payTo: 'mobile money number', payEg: '024 000 0000, Gigpay', helperPayTo: 'mobile money', id: 'Ghana Card',
@@ -15,7 +15,7 @@ const Gigpay = (() => {
     NG: {
       whatsapp: '233206745479',   // your number for Nigeria. Change it here when you have a Nigerian one
       limit: 20000,               // most a helper may carry, in ₦. A placeholder: check it before you launch
-      name: 'Nigeria', dial: '234', digits: 10, unit: '₦', smallAmount: '₦1,000', tourPrice: '₦5,000', tourName: 'Tola',
+      name: 'Nigeria', dial: '234', digits: 10, unit: '₦', step: 100, smallAmount: '₦1,000', tourPrice: '₦5,000', tourName: 'Tola',
       places: ['Lagos', 'Ogun'], placeQ: 'Which state?', placeL: 'State', placesText: 'Lagos and Ogun State',
       areaEg: 'Such as Yaba or Abeokuta', workEg: 'Yaba', sampleWhere: 'Yaba, Lagos, blue gate behind the school', far: 'Anywhere in the state', gps: false,
       pay: 'bank transfer', payTo: 'bank account details', payEg: 'Bank, account number, Gigpay', helperPayTo: 'bank account', id: 'NIN slip',
@@ -56,5 +56,24 @@ const Gigpay = (() => {
     const d = String(text ?? '').replace(/\D/g, '');
     return d.length >= (d.startsWith('0') ? COUNTRIES[c].digits + 1 : 9);
   };
-  return {COUNTRIES, guess, countryOf, areaOnly, amount, money, waNumber, phoneOk};
+
+  // The fee goes on top of the worker's price, rounded up to a whole cedi or naira
+  const total = (price, fee) => Math.ceil(price * (100 + fee) / 100 - 1e-6);
+  // What the worker gets from a price the customer named, which has the fee in it
+  const share = (offer, fee) => Math.floor(offer * 100 / (100 + fee) + 1e-6);
+
+  // A price link holds the price as text after "price.html#" (or "price?d=" from the web page button).
+  // answer: price is a first price, last is the worker's last price, yes means the worker took the customer's price
+  const packPrice = ({ref, job, helper, price, answer}) => {
+    const t = [['Request number', ref], ['Job', job], ['Worker', helper], ['Price', price], ['Answer', answer]].map(([k, v]) => `${k}: ${String(v ?? '').replace(/\s+/g, ' ').trim()}`).join('\n');
+    return btoa(String.fromCharCode(...new TextEncoder().encode(t))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  };
+  const readPrice = url => {
+    const code = String(url).match(/\bprice(?:\.html)?(?:#|\?d=)([\w-]+)$/)?.[1]; if (!code) return null;
+    let t; try { t = new TextDecoder('utf-8', {fatal: true}).decode(Uint8Array.from(atob(code.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))); } catch { return null; }
+    const get = k => t.match(new RegExp(`^${k}: (.+)$`, 'm'))?.[1] ?? '';
+    const p = {ref: get('Request number'), job: get('Job'), helper: get('Worker'), price: amount(get('Price')), answer: get('Answer')};
+    return p.ref && p.helper && p.price > 0 && ['price', 'last', 'yes'].includes(p.answer) ? p : null;
+  };
+  return {COUNTRIES, guess, countryOf, areaOnly, amount, money, waNumber, phoneOk, total, share, packPrice, readPrice};
 })();

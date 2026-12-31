@@ -1,9 +1,23 @@
 [
   {
-    "relation": ["delegate_permission/common.handle_all_urls"],
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
     "target": {
       "namespace": "android_app",
       "package_name": "com.gigpay.helper",
+      "sha256_cert_fingerprints": [
+        "E4:BE:02:4E:04:4A:A7:EA:51:87:F5:50:6A:DA:E8:EC:1A:B8:DB:04:BB:01:C0:0A:BF:B8:EF:CC:54:2C:53:A1"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.gigpay.customer",
       "sha256_cert_fingerprints": [
         "E4:BE:02:4E:04:4A:A7:EA:51:87:F5:50:6A:DA:E8:EC:1A:B8:DB:04:BB:01:C0:0A:BF:B8:EF:CC:54:2C:53:A1"
       ]

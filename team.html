@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<title>Send a job to a worker</title>
+<title>Gigpay team</title>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#10182c);--ink:light-dark(#14213d,#f2f5fc);--soft:light-dark(#4a5670,#b6c0d8);--tint:light-dark(#edf1fc,#1c294a);--field:light-dark(#7682a0,#8593b5);--red:light-dark(#b3201a,#ffb0a8)}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif}
 main{max-width:560px;margin:0 auto;padding:28px 18px 48px;display:grid;gap:16px}
-h1,p,ul{margin:0;padding:0}h1{font-size:28px;line-height:1.15}ul{list-style:none}
+h1,p,ul{margin:0;padding:0}h1{font-size:28px;line-height:1.15}h1:focus{outline:0}ul{list-style:none}
 label{font-weight:700}
 textarea{display:block;width:100%;min-height:170px;margin-top:6px;padding:12px 14px;border:2px solid var(--field);border-radius:14px;background:var(--bg);color:inherit;font:inherit}
 .b{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;padding:12px 18px;border:0;border-radius:18px;background:#1d46c4;color:#fff;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
@@ -20,17 +20,37 @@ textarea{display:block;width:100%;min-height:170px;margin-top:6px;padding:12px 1
 h2{margin:0;font-size:21px}input[type=text]{display:block;width:100%;min-height:52px;margin-top:6px;padding:10px 14px;border:2px solid var(--field);border-radius:14px;background:var(--bg);color:inherit;font:inherit}.two{display:grid;grid-template-columns:3fr 2fr;gap:12px;align-items:end}
 fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}legend{font-weight:700;padding:0;margin-bottom:6px}
 .pick{display:grid;grid-template-columns:26px 1fr;gap:12px;align-items:start;padding:14px;border-radius:14px;background:var(--tint);cursor:pointer}.pick input{width:24px;height:24px;margin:0;accent-color:#1d46c4}.pick small{display:block;font-weight:400;font-size:15px;color:var(--soft)}
+.b:not([href]):is(a){opacity:.5}.view{display:grid;gap:16px}.back{justify-self:start;display:flex;align-items:center;gap:6px;min-height:48px;padding:0 16px 0 10px;border-radius:14px;background:var(--tint);color:inherit;font-weight:700;text-decoration:none}
+.task{display:grid;grid-template-columns:56px 1fr 24px;gap:14px;align-items:center;padding:18px 16px;border:2px solid var(--field);border-radius:20px;color:inherit;text-decoration:none}.task:hover{border-color:#1d46c4}
+.task i{display:grid;place-items:center;width:56px;height:56px;border-radius:16px;background:#1d46c4;color:#fff}.task.new i{background:#ffc629;color:#14213d}.task b{display:block;font-size:20px;line-height:1.25}.task span{color:var(--soft);font-size:16px;line-height:1.4}
 .small{font-size:15px;color:var(--soft)}.err{color:var(--red);font-weight:600}
 :focus-visible{outline:3px solid light-dark(#1d46c4,#a5baff);outline-offset:2px}
 </style>
 </head>
 <body>
 <main>
-<h1>Send a job to a worker</h1>
+<div class="view" id="start">
+<h1 tabindex="-1">What do you want to do?</h1>
+<a class="task" href="#job"><i><svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16v11H4zM9 8V5h6v3M4 13h16"/></svg></i><div><b>Send a job or a price</b><span>You have a customer’s request. Send it to a worker, or send the customer a price.</span></div><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></a>
+<a class="task new" href="#welcome"><i><svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="4"/><path d="M3 20c.8-4 3.500-5.500 7-5.500 1.500 0 2.800.3 4 .9M18.500 14v7M15 17.500h7"/></svg></i><div><b>Let in a new worker</b><span>You have met them and checked who they are. Send them their welcome link.</span></div><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></a>
+</div>
+<div class="view" id="welcome" hidden>
+<a class="back" href="#"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Back</a>
+<h1 tabindex="-1">Let in a new worker</h1>
+<p>Only do this after you have met them and checked who they are. The link in the message opens their home page in Gigpay Jobs.</p>
+<div><label for="new-name">1. Worker's name</label><input id="new-name" type="text" autocomplete="off"></div>
+<div><label for="new-phone">2. Their WhatsApp number</label><input id="new-phone" type="text" inputmode="tel" autocomplete="off"></div>
+<p id="new-to" role="status"></p>
+<a class="b" id="hello" target="_blank" rel="noopener">3. Send the welcome message</a>
+</div>
+<div class="view" id="job" hidden>
+<a class="back" href="#"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Back</a>
+<h1 tabindex="-1">Send a job or a price</h1>
 <div><label for="in">1. Paste the customer's WhatsApp message</label><textarea id="in"></textarea></div>
 <fieldset><legend>2. Is the job agreed?</legend>
 <label class="pick"><input type="radio" name="stage" value="ask" id="ask" checked><span>Not yet. Ask for a price<small>The worker sees only the area</small></span></label>
 <label class="pick"><input type="radio" name="stage" value="yes" id="yes"><span>Yes, the customer agreed<small>The worker sees the full address. Send this only to the worker who got the job</small></span></label>
+<div id="gets-box" hidden><label for="gets" id="gets-l"></label><input id="gets" type="text" inputmode="decimal" autocomplete="off"><p class="small">The app shows the worker this pay. Fill it in if the price changed after they sent it.</p></div>
 </fieldset>
 <p class="err" id="err" role="alert" hidden></p>
 <div id="out" hidden style="display:grid;gap:16px">
@@ -43,18 +63,41 @@ fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}legend{font-weight:700
 <section class="card" id="quote" hidden style="gap:14px">
 <h2>When the worker sends a price</h2>
 <p id="place"></p>
+<fieldset><legend>What are you sending the customer?</legend>
+<label class="pick"><input type="radio" name="answer" value="price" id="q-first" checked><span>The worker's price</span></label>
+<label class="pick"><input type="radio" name="answer" value="yes" id="q-yes"><span>The worker said yes<small>To the price the customer sent. This books the job in Gigpay</small></span></label>
+<label class="pick"><input type="radio" name="answer" value="last" id="q-last"><span>The worker's last price<small>The customer can only say yes or no</small></span></label>
+</fieldset>
 <div><label for="who">Worker's name</label><input id="who" type="text" autocomplete="off"></div>
-<div class="two"><div><label for="price" id="price-l"></label><input id="price" type="text" inputmode="decimal" autocomplete="off"></div><div><label for="fee">Your fee, %</label><input id="fee" type="text" inputmode="decimal" autocomplete="off"></div></div>
+<div class="two"><div id="price-box"><label for="price" id="price-l"></label><input id="price" type="text" inputmode="decimal" autocomplete="off"></div><div><label for="fee">Your fee, %</label><input id="fee" type="text" inputmode="decimal" autocomplete="off"></div></div>
 <div><label for="momo" id="momo-l"></label><input id="momo" type="text" autocomplete="off"></div>
 <p id="sum" role="status"></p>
 <a class="b" id="tell" target="_blank" rel="noopener">Send the price to the customer</a>
 <p class="small" id="to"></p>
 </section>
+<section class="card" id="bargain" hidden style="gap:14px">
+<h2>If the customer sends their own price</h2>
+<div><label for="deal">Paste their “MY PRICE” message</label><textarea id="deal" style="min-height:110px"></textarea></div>
+<p id="deal-sum" role="status"></p>
+<a class="b" id="askw" target="_blank" rel="noopener">Ask the worker</a>
+<p class="small">WhatsApp will ask who to send it to. Pick the worker. When they answer, go back up and choose what to send the customer.</p>
+</section>
 <p class="small">Nothing you paste here is sent to this website. Only your fee and payment details are remembered, on this device.</p>
+</div>
 </main>
 <script src="countries.js"></script>
 <script>
 const $ = i => document.getElementById(i);
+// WhatsApp only makes full https addresses clickable. So links use the real website, also when this page is opened from a computer
+const SITE = location.protocol === 'https:' ? location.href : 'https://badmuspatrick.github.io/';
+// One task at a time. The task is in the address, so the browser's Back button works too
+function view(e) {
+  const now = ['job', 'welcome'].find(v => location.hash === '#' + v) ?? 'start';
+  for (const v of ['start', 'job', 'welcome']) $(v).hidden = v !== now;
+  if (now === 'start') { $('new-name').value = $('new-phone').value = ''; $('new-phone').dispatchEvent(new Event('input')); }
+  if (e) { scrollTo(0, 0); $(now).querySelector('h1').focus({preventScroll: true}); }
+}
+addEventListener('hashchange', view);
 // Keep these rules the same as parse() in helper/www/index.html
 const get = (t, k) => t.match(new RegExp('^\\s*' + k + ':\\s*(.+)$', 'mi'))?.[1].trim();
 // The customer app writes "area, city, house, GPS address". Before the job is agreed, keep only the area and the city or state.
@@ -71,8 +114,10 @@ function safe(t) {
     'Request number: ' + (get(t, 'Request number') || 'J' + Date.now().toString(36).slice(-5).toUpperCase())].join('\n');
 }
 const pack = t => btoa(String.fromCharCode(...new TextEncoder().encode(t))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const message = t => `${$('yes').checked ? 'The job is yours' : 'New job'}: ${get(t, 'Job')}${get(t, 'When') ? ', ' + get(t, 'When') : ''}. ${$('yes').checked ? 'Tap to see the full address' : 'Tap to open it'} in Gigpay Jobs:\n${new URL('job.html', location.href).href.split('#')[0]}#${pack(t + ($('yes').checked ? '\nBooked: yes' : ''))}`;
+const message = t => `${$('yes').checked ? 'The job is yours' : 'New job'}: ${get(t, 'Job')}${get(t, 'When') ? ', ' + get(t, 'When') : ''}. ${$('yes').checked ? 'Tap to see the full address' : 'Tap to open it'} in Gigpay Jobs:\n${new URL('job.html', SITE).href}#${pack(t + ($('yes').checked ? '\nBooked: yes' + agreed() : ''))}`;
+const agreed = () => $('yes').checked && num($('gets').value) > 0 ? `\nYour pay: ${Gigpay.money(num($('gets').value), country($('in').value))}` : '';
 function link() {
+  $('gets-box').hidden = !$('yes').checked;
   const t = $('safe').value.trim(), ok = !!get(t, 'Job') && !!get(t, 'Request number') && t.length <= 3000;
   $('err').hidden = ok; if (!ok) $('err').textContent = t.length > 3000 ? 'This job is too long. Please shorten it.' : 'Keep the lines that start with “Job:” and “Request number:”.';
   $('warn').hidden = !/\d(?:[\s-]?\d){8,}/.test(t);
@@ -86,40 +131,70 @@ $('in').oninput = $('ask').onchange = $('yes').onchange = () => {
   if (s) { $('safe').value = s; link(); }
 };
 $('safe').oninput = link;
+$('gets').oninput = () => { typed = true; link(); };
 
 // The price for the customer: the worker's price with your fee on top, rounded up to a whole cedi or naira
 const num = Gigpay.amount;
 // The country comes from the place in the message. Without a known place it is Ghana.
 const country = t => Gigpay.countryOf(get(t, 'Where')) ?? 'GH';
-const total = (price, fee) => Math.ceil(price * (100 + fee) / 100 - 1e-6);
+const {total, share} = Gigpay;
 const phone = t => Gigpay.waNumber(get(t, 'Phone'), country(t));
 const mem = {get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }};
 // Each country remembers its own fee and payment details
 const KEYS = {GH: ['team-fee', 'team-momo'], NG: ['team-fee-NG', 'team-pay-NG']};
-let here;
+let here, typed = false;   // typed: the worker's pay was typed by hand, so leave it alone
 function use(c) {
   if (c === here) return;
   here = c; const C = Gigpay.COUNTRIES[c];
   $('fee').value = mem.get(KEYS[c][0]) ?? '15'; $('momo').value = mem.get(KEYS[c][1]) ?? '';
   $('place').textContent = `This is a job in ${C.name}.`;
+  $('gets-l').textContent = `What the worker gets, ${C.unit}`;
   $('price-l').textContent = `Worker's price, ${C.unit}`;
   $('momo-l').textContent = c === 'GH' ? 'Your mobile money number and name' : `Your ${C.payTo}`;
   $('momo').placeholder = C.payEg;
 }
 use('GH');
+// The customer's own price, from the message Gigpay writes for them. A number on its own works too
+function own() {
+  const t = $('deal').value.trim(), m = t.match(/MY PRICE for request (\S+) \(.*?\): (.+?)\. (?=\S)/), why = t.match(/ Why: ([\s\S]*?)\. My name is /)?.[1] ?? '';
+  // A phone number in the reason must not reach the worker
+  return {ref: m?.[1], price: num(m ? m[2] : t), why: /\d(?:[\s-]?\d){8,}/.test(why) ? '' : why};
+}
+function bargain() {
+  const t = $('in').value, job = get(t, 'Job'), ref = get(t, 'Request number'), f = num($('fee').value), name = $('who').value.trim(), o = own(), cash = n => Gigpay.money(n, here);
+  $('bargain').hidden = !job;
+  const wrong = o.ref && o.ref !== ref, ok = !wrong && o.price > 0 && f >= 0 && f <= 100, gets = share(o.price, f);
+  $('deal-sum').textContent = wrong ? `This price is for request ${o.ref}, but the message at the top is for request ${ref ?? 'without a number'}.` : ok ? `Customer pays ${cash(o.price)}. Worker gets ${cash(gets)}. Gigpay keeps ${cash(o.price - gets)}.` : '';
+  if (ok && gets > 0) $('askw').href = 'https://wa.me/?text=' + encodeURIComponent([`Hello${name ? ' ' + name : ''}, this is Gigpay about job${ref ? ' ' + ref : ''} (${job}).`, '', `The customer sent their own price. You would get ${cash(gets)}.`, ...(o.why ? [`Their reason: ${o.why}`] : []), '', 'Reply YES to take it, or send us your last price.'].join('\n'));
+  else $('askw').removeAttribute('href');
+  return ok ? o.price : NaN;
+}
 function quote() {
   use(country($('in').value));
   const t = $('in').value, job = get(t, 'Job'), ref = get(t, 'Request number'), p = num($('price').value), f = num($('fee').value), name = $('who').value.trim(), momo = $('momo').value.trim();
+  const offer = bargain(), answer = document.querySelector('[name=answer]:checked').value, yes = answer === 'yes';
   $('quote').hidden = !job; if (!job) return;
+  $('price-box').hidden = yes;
   const cash = n => Gigpay.money(n, here);
-  const ok = p > 0 && f >= 0 && f <= 100 && name && momo, sum = total(p, f), to = phone(t);
-  $('sum').textContent = ok ? `Customer pays ${cash(sum)}. Worker gets ${cash(p)}. Gigpay keeps ${cash(sum - p)}.` : 'Fill in all four boxes to see the price.';
+  const ok = (yes ? offer : p) > 0 && f >= 0 && f <= 100 && name && momo, sum = yes ? offer : total(p, f), gets = yes ? share(offer, f) : p, to = phone(t);
+  $('sum').textContent = ok ? `Customer pays ${cash(sum)}. Worker gets ${cash(gets)}. Gigpay keeps ${cash(sum - gets)}.` : yes && !(offer > 0) ? 'Paste the customer’s own price in the box below first.' : 'Fill in every box to see the price.';
+  if (!typed) { $('gets').value = ok ? gets.toLocaleString('en-GB') : ''; link(); }
   $('to').textContent = to ? `Opens a chat with the customer, +${to}.` : "We could not read the customer's number, so WhatsApp will ask who to send it to.";
   if (!ok) return $('tell').removeAttribute('href');
-  $('tell').href = `https://wa.me/${to}?text=` + encodeURIComponent([`Hello, this is Gigpay about your request${ref ? ' ' + ref : ''} (${job}).`, '', `Price: ${cash(sum)}, with our fee included`, `Worker: ${name}`, ...(/^shopping/i.test(job) ? ['Money for the shopping itself is separate.'] : []), '', `Pay after the job is done, by ${Gigpay.COUNTRIES[here].pay} to Gigpay: ${momo}.${ref ? ` Write ${ref} as the reference.` : ''} Please don't pay the worker for the work.`, '', 'Shall we book it? Reply YES or NO.'].join('\n'));
+  $('tell').href = `https://wa.me/${to}?text=` + encodeURIComponent([`Hello, this is Gigpay about your request${ref ? ' ' + ref : ''} (${job}).`, '', ...(yes ? [`Good news. ${name} said yes to your price: ${cash(sum)}. You are booked.`] : [`${answer === 'last' ? `${name}'s last price` : 'Price'}: ${cash(sum)}, with our fee included`, `Worker: ${name}`]), ...(/^shopping/i.test(job) ? ['Money for the shopping itself is separate.'] : []), '', `Pay after the job is done, by ${Gigpay.COUNTRIES[here].pay} to Gigpay: ${momo}.${ref ? ` Write ${ref} as the reference.` : ''} Please don't pay the worker for the work.`, '', ...(ref ? [`${yes ? 'Tap to see your booking' : answer === 'last' ? 'Tap to say yes or no' : 'Tap to say yes or no, or to send your own price'}:`, `${new URL('price.html', SITE).href}#${Gigpay.packPrice({ref, job, helper: name, price: sum, answer})}`] : []), ...(yes ? [] : ['', 'If the link does not open, reply YES or NO here.'])].join('\n'));
 }
-$('in').addEventListener('input', () => { $('who').value = $('price').value = ''; quote(); });
+$('in').addEventListener('input', () => { typed = false; $('gets').value = $('who').value = $('price').value = $('deal').value = ''; $('q-first').checked = true; quote(); });
+$('deal').oninput = $('q-first').onchange = $('q-yes').onchange = $('q-last').onchange = quote;
 for (const i of ['who', 'price', 'fee', 'momo']) $(i).oninput = () => { mem.set(KEYS[here][0], $('fee').value); mem.set(KEYS[here][1], $('momo').value); quote(); };
+// The welcome link holds only the name and the country. A Ghana number and a Nigeria number have different lengths
+$('new-name').oninput = $('new-phone').oninput = () => {
+  const name = $('new-name').value.replace(/\s+/g, ' ').trim(), n = $('new-phone').value, to = Gigpay.waNumber(n, 'NG') || Gigpay.waNumber(n, 'GH');
+  const c = Object.keys(Gigpay.COUNTRIES).find(k => to.startsWith(Gigpay.COUNTRIES[k].dial));
+  $('new-to').textContent = to ? `Opens a chat with +${to}, in ${Gigpay.COUNTRIES[c].name}.` : n.trim() ? 'That number is not complete yet.' : '';
+  if (!name || !to) return $('hello').removeAttribute('href');
+  $('hello').href = `https://wa.me/${to}?text=` + encodeURIComponent(`Welcome to Gigpay Jobs, ${name}. You are in.\n\nTap to open your app:\n${new URL('job.html', SITE).href}#${pack(`Welcome: ${name}\nCountry: ${c}`)}\n\nIf it does not open, copy this whole message. In Gigpay Jobs, press “I have a message from Gigpay” and paste it there.\n\nNever pay anyone to get a job.`);
+};
+view();
 $('copy').onclick = async () => {
   try { await navigator.clipboard.writeText(message($('safe').value.trim())); $('copy').textContent = 'Copied. Now paste it in WhatsApp'; }
   catch { $('copy').textContent = 'Could not copy. Use the button above'; }

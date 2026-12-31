@@ -26,10 +26,11 @@ textarea{display:block;width:100%;min-height:170px;margin-top:6px;padding:12px 1
 <body>
 <main>
 <h1 id="title">A job from Gigpay</h1>
+<p id="note" hidden>Tap the button to open your home page in Gigpay Jobs.</p>
 <ul class="card" id="job" hidden></ul>
 <a class="b" id="open" hidden>Open in Gigpay Jobs</a>
-<div class="card" id="help" hidden><p><b>Did it not open?</b></p><p>Make sure Gigpay Jobs is on this phone. Then copy the job and paste it under My jobs.</p><button class="b o" id="copy" type="button">Copy the job</button></div>
-<p class="err" id="err" role="alert" hidden>This job link is not complete. Ask our team to send it again.</p>
+<div class="card" id="help" hidden><p><b>Did it not open?</b></p><p>Make sure Gigpay Jobs is on this phone. Then copy this, open Gigpay Jobs, press “I have a message from Gigpay” and paste it there.</p><button class="b o" id="copy" type="button">Copy</button></div>
+<p class="err" id="err" role="alert" hidden>This link is not complete. Ask our team to send it again.</p>
 </main>
 <script>
 // Shown only when the phone does not open the link in the app by itself. The job is after the # and never reaches the website.
@@ -37,12 +38,14 @@ const $ = i => document.getElementById(i);
 function load() {
   const code = location.hash.slice(1); let t = '';
   try { t = new TextDecoder('utf-8', {fatal: true}).decode(Uint8Array.from(atob(code.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))); } catch {}
-  const ok = /^[\w-]+$/.test(code) && /^job:/im.test(t);
+  const name = t.match(/^Welcome: (.+)$/m)?.[1], ok = /^[\w-]+$/.test(code) && (!!name || /^job:/im.test(t));
+  $('title').textContent = ok && name ? `You are in, ${name}` : 'A job from Gigpay';
   for (const i of ['job', 'open', 'help']) $(i).hidden = !ok;
+  $('note').hidden = !ok || !name; $('job').hidden = !ok || !!name;
   $('err').hidden = ok; if (!ok) return;
   $('job').replaceChildren(...t.split('\n').map(l => Object.assign(document.createElement('li'), {textContent: l})));
   $('open').href = `intent://job?d=${code}#Intent;scheme=gigpayjobs;package=com.gigpay.helper;end`;
-  $('copy').onclick = async () => { try { await navigator.clipboard.writeText(t); $('copy').textContent = 'Copied. Now paste it in Gigpay Jobs'; } catch { getSelection().selectAllChildren($('job')); $('copy').textContent = 'Job selected. Copy it from there'; } };
+  $('copy').onclick = async () => { try { await navigator.clipboard.writeText(t); $('copy').textContent = 'Copied. Now paste it in Gigpay Jobs'; } catch { $('job').hidden = false; getSelection().selectAllChildren($('job')); $('copy').textContent = 'Selected. Copy it from there'; } };
 }
 load(); addEventListener('hashchange', load);
 </script>
